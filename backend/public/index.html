@@ -10,25 +10,31 @@
   <link rel="stylesheet" href="/portal.css">
 </head>
 <body>
-  <header class="site-header">
-    <a href="#brief" class="brand-logo" aria-label="ACM KLH Student Chapter">
-      <img src="/acm-klh-logo.jpg" alt="ACM Student Chapter, KL University Bachupally Campus">
-    </a>
-    <div class="brand-meta">
-      <span id="hdr-chapter" class="brand-chapter">STUDENT CHAPTER</span>
-      <span id="hdr-campus" class="brand-campus">Bachupally, Hyderabad</span>
+  <header class="hd">
+    <div class="hd-top">
+      <a href="#brief" class="brand-logo" aria-label="ACM KLH Student Chapter">
+        <img src="/acm-klh-logo.jpg" alt="ACM Student Chapter, KL University Bachupally Campus">
+      </a>
+      <div class="hd-meta">
+        <span id="hdr-chapter" class="bf-mono">STUDENT CHAPTER</span>
+        <span id="hdr-campus" class="brand-campus">Bachupally, Hyderabad</span>
+      </div>
+      <a href="#mahotsav" class="hd-event">
+        <span class="bf-mono bf-mono-blue">ACM MAHOTSAV 2027</span>
+        <span class="hd-event-sub">7 – 8 January · KLH Bowrampet</span>
+      </a>
     </div>
-    <nav class="site-nav" id="portal-nav" aria-label="Primary navigation">
-      <a href="#brief" data-page="brief">The brief</a>
-      <a href="#problems" data-page="problems">Problem statements</a>
-      <a href="#schedule" data-page="schedule">Schedule</a>
-      <a href="#results" data-page="results">Results</a>
-      <a href="#faq" data-page="faq">FAQ</a>
+    <nav class="hd-nav" id="portal-nav" aria-label="Primary navigation">
+      <a href="#brief" data-page="brief" class="hd-link">The brief</a>
+      <a href="#mahotsav" data-page="mahotsav" class="hd-link">ACM Mahotsav</a>
+      <a href="#problems" data-page="problems" class="hd-link">Problem statements</a>
+      <a href="#schedule" data-page="schedule" class="hd-link">Schedule</a>
+      <a href="#results" data-page="results" class="hd-link">Results</a>
+      <a href="#faq" data-page="faq" class="hd-link">FAQ</a>
     </nav>
   </header>
 
   <main class="site-main">
-    <div class="top-rule"></div>
     <div id="portal-root">
       <p class="bf-mono portal-loading">LOADING PORTAL...</p>
     </div>
@@ -53,6 +59,7 @@
         <span class="bf-mono bf-mono-light">PAGES</span>
         <ul class="ft-list ft-list-plain">
           <li><a href="#brief">The brief</a></li>
+          <li><a href="#mahotsav">ACM Mahotsav</a></li>
           <li><a href="#problems">Problem statements</a></li>
           <li><a href="#schedule">Schedule</a></li>
           <li><a href="#results">Results</a></li>

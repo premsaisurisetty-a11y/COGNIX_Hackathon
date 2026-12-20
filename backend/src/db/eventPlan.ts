@@ -14,13 +14,13 @@
  */
 
 /** Bump this when the plan changes; servers re-apply it once on startup. */
-export const PLAN_VERSION = 'cognix27-mahotsav-v1';
+export const PLAN_VERSION = 'cognix27-mahotsav-v2';
 
 export const PLAN_CONFIG = {
   eventName: 'COGNIX ’27',
   eventTagline: 'COGNIX ’27 — ACM MAHOTSAV 2027',
   eventDate: 'Thursday, 7 January 2027',
-  venue: 'KL University, Bachupally Campus',
+  venue: 'KLH Bowrampet Campus, Hyderabad',
   releaseLabel: 'RELEASES 6 JAN, 6:00 PM',
   releaseDateText: 'Wednesday, 6 January 2027 at 6:00 PM',
   problemsIntro:

@@ -1,5 +1,5 @@
 (function () {
-  const VALID_PAGES = ['brief', 'problems', 'schedule', 'results', 'faq'];
+  const VALID_PAGES = ['brief', 'mahotsav', 'problems', 'schedule', 'results', 'faq'];
   let portalData = null;
   let selectedTrack = 'all';
 
@@ -223,6 +223,129 @@
           <span class="bf-callout-title">Read the Hackathon Kickstarter on 5 January.</span>
           <span class="bf-body" style="max-width:40em">A short guide for first-year students on how hackathons work and what to expect on the day. It will be shared on the official ACM Mahotsav WhatsApp group.</span>
         </a>
+      </section>`;
+  }
+
+  function renderMahotsav() {
+    const games = [
+      { tag: 'BGMI', name: 'Battlegrounds Mobile India', note: 'Squad battle royale on mobile.' },
+      { tag: 'CODM', name: 'Call of Duty: Mobile', note: 'Team-based multiplayer on mobile.' },
+    ];
+    const acts = ['Fashion show', 'Dance performances', 'Live band', 'Stand-up comedy'].map((name, i) => ({
+      name,
+      num: String(i + 1).padStart(2, '0'),
+    }));
+
+    return `
+      <section>
+        <div class="pg-top">
+          <div class="pg-top-left">
+            <span class="pg-rule"></span>
+            <span class="bf-mono">ACM MAHOTSAV 2027 / THE FESTIVAL</span>
+          </div>
+          <span class="bf-mono">7 – 8 JAN 2027</span>
+        </div>
+
+        <div class="bf-hero">
+          <div class="bf-hero-col">
+            <h1 class="bf-h1">ACM<br>Mahotsav<br><span class="bf-accent">2027</span></h1>
+            <p class="bf-lead">Two days of building, gaming and performances at KLH Bowrampet Campus, Hyderabad, hosted by the ACM KLH Student Chapter.</p>
+            <div class="bf-cta-row">
+              <a href="#brief" class="bf-btn bf-btn-dark">The hackathon <span aria-hidden="true">→</span></a>
+              <a href="#schedule" class="bf-btn">Hackathon schedule <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+          <figure class="mh-poster">
+            <img src="/acm-mahotsav-2027-poster.jpg" alt="ACM Mahotsav 2027 poster: Cognix 27 hackathon, gaming esports and cultural fest, 7 and 8 January 2027, KLH Bowrampet Campus, Hyderabad" width="1132" height="1600">
+            <figcaption>
+              <span class="bf-mono">OFFICIAL POSTER</span>
+              <a href="/acm-mahotsav-2027-poster.jpg" download="ACM-Mahotsav-2027-poster.jpg" class="mh-dl">DOWNLOAD ↓</a>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="bf-block">
+          <div class="bf-block-head">
+            <span class="bf-mono">01 / TWO DAYS</span>
+            <h2 class="bf-h2">What happens when</h2>
+          </div>
+          <div class="mh-days">
+            <a href="#brief" class="mh-day mh-day-dark">
+              <span class="bf-mono bf-mono-accent">DAY 01 · THURSDAY</span>
+              <span class="mh-day-date">07 JAN</span>
+              <span class="mh-day-title">COGNIX ’27 Hackathon</span>
+              <ul class="mh-list">
+                <li><span>8:30 AM – 12:30 PM</span><span>Development</span></li>
+                <li><span>12:30 – 1:30 PM</span><span>Lunch</span></li>
+                <li><span>1:30 – 3:30 PM</span><span>Project evaluation</span></li>
+                <li><span>EVENING</span><span>Winners announced</span></li>
+              </ul>
+              <span class="mh-more">Read the brief →</span>
+            </a>
+            <div class="mh-day">
+              <span class="bf-mono bf-mono-blue">DAY 02 · FRIDAY</span>
+              <span class="mh-day-date">08 JAN</span>
+              <span class="mh-day-title">Esports &amp; cultural day</span>
+              <ul class="mh-list mh-list-light">
+                <li><span>10:00 AM – 3:00 PM</span><span>Esports: BGMI and CODM</span></li>
+                <li><span>ALONGSIDE</span><span>Cultural activities (proposed)</span></li>
+              </ul>
+              <span class="mh-more" style="color:var(--muted)">Details below ↓</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bf-block">
+          <div class="pg-track-head">
+            <div class="pg-track-title-col">
+              <span class="bf-mono">02 / ESPORTS</span>
+              <h2 class="bf-h2">Two titles, one day</h2>
+            </div>
+            <span class="bf-mono">8 JAN · 10:00 AM – 3:00 PM</span>
+          </div>
+          <div class="mh-games">
+            ${games
+              .map(
+                (g) => `
+              <div class="mh-game">
+                <span class="mh-game-tag">${esc(g.tag)}</span>
+                <span class="mh-game-name">${esc(g.name)}</span>
+                <span class="bf-body">${esc(g.note)}</span>
+              </div>`
+              )
+              .join('')}
+          </div>
+          <p class="bf-body" style="margin:24px 0 0;max-width:44em">Tournament format, match schedule and team rules will be announced separately.</p>
+        </div>
+
+        <div class="bf-block bf-block-last">
+          <div class="pg-track-head">
+            <div class="pg-track-title-col">
+              <span class="bf-mono">03 / CULTURAL</span>
+              <h2 class="bf-h2">On stage</h2>
+            </div>
+            <span class="bf-mono">8 JAN · ALONGSIDE ESPORTS</span>
+          </div>
+          <div class="mh-acts">
+            ${acts
+              .map(
+                (a) => `
+              <div class="mh-act">
+                <span class="bf-mono bf-mono-blue">${esc(a.num)}</span>
+                <span class="mh-act-name">${esc(a.name)}</span>
+                <span class="mh-badge">PROPOSED</span>
+              </div>`
+              )
+              .join('')}
+          </div>
+          <p class="bf-body" style="margin:24px 0 0;max-width:44em">Cultural activities are proposed and depend on college approval. Dance, live band and stand-up comedy will be confirmed once permissions are in place.</p>
+        </div>
+
+        <div class="bf-callout">
+          <span class="bf-mono bf-mono-blue">REGISTRATIONS · 19 – 30 DEC 2026</span>
+          <span class="bf-callout-title">One registration window for every ACM Mahotsav event.</span>
+          <span class="bf-body" style="max-width:40em">Forms for the hackathon, esports and cultural events open on 19 December and close on 30 December 2026. Updates are shared on the official ACM Mahotsav WhatsApp group.</span>
+        </div>
       </section>`;
   }
 
@@ -622,7 +745,8 @@
     renderFooterLinks(portalData.config);
 
     const root = document.getElementById('portal-root');
-    if (page === 'problems') root.innerHTML = renderProblems();
+    if (page === 'mahotsav') root.innerHTML = renderMahotsav();
+    else if (page === 'problems') root.innerHTML = renderProblems();
     else if (page === 'schedule') root.innerHTML = renderSchedule();
     else if (page === 'results') root.innerHTML = renderResults();
     else if (page === 'faq') root.innerHTML = renderFaq();
