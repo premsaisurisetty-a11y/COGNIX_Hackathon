@@ -2,7 +2,6 @@
   const VALID_PAGES = ['brief', 'problems', 'schedule', 'results', 'faq'];
   let portalData = null;
   let selectedTrack = 'all';
-  let selectedFaqCategory = 'all';
 
   function esc(str) {
     return String(str ?? '')
@@ -27,7 +26,7 @@
 
   function currentPage() {
     const hash = (window.location.hash || '').replace('#', '').toLowerCase();
-    return VALID_PAGES.includes(hash) ? hash : 'problems';
+    return VALID_PAGES.includes(hash) ? hash : 'brief';
   }
 
   function updateNav(page) {
@@ -36,52 +35,194 @@
     });
   }
 
+  function splitDateLabel(label) {
+    const raw = String(label ?? '').trim();
+    if (!raw) return { big: 'TBA', month: '' };
+    const rangeMatch = raw.match(/^(\d+\s*[–-]\s*\d+)\s+(.+)$/);
+    if (rangeMatch) {
+      return { big: rangeMatch[1].replace(/\s+/g, ''), month: rangeMatch[2] };
+    }
+    const singleMatch = raw.match(/^(\d+)\s+(.+)$/);
+    if (singleMatch) {
+      return { big: singleMatch[1].padStart(2, '0'), month: singleMatch[2] };
+    }
+    return { big: raw, month: '' };
+  }
+
+  function parseReleaseTime(releaseDateText) {
+    const raw = String(releaseDateText ?? '').trim();
+    const timeMatch = raw.match(/(\d{1,2}:\d{2})\s*(AM|PM)/i);
+    if (timeMatch) {
+      return {
+        num: timeMatch[1],
+        ampm: timeMatch[2].toUpperCase(),
+        sub: raw.replace(/\s+at\s+\d{1,2}:\d{2}\s*(AM|PM)/i, '').replace(/,\s*/, '\n'),
+      };
+    }
+    return { num: 'TBA', ampm: '', sub: raw || 'To be announced' };
+  }
+
+  function renderEventNameSplit(eventName) {
+    const raw = String(eventName ?? 'COGNIX ’27').trim();
+    const m = raw.match(/^(.+?)\s+([’'‘]?\d{2,4})$/);
+    if (m) {
+      return `${esc(m[1])}<br><span class="bf-accent">${esc(m[2])}</span>`;
+    }
+    return esc(raw);
+  }
+
   function renderBrief() {
-    const { config, brief } = portalData;
-    const sectionsHtml =
-      brief.sections.length === 0
-        ? '<p class="muted" style="padding:32px 0">Brief details will be published soon.</p>'
-        : brief.sections
-            .map(
-              (s) => `
-      <article class="statement-card">
-        <span class="statement-code">${esc(s.num)}</span>
-        <div class="statement-content">
-          <h3>${esc(s.heading)}</h3>
-          <p>${esc(s.body)}</p>
-        </div>
-      </article>`
-            )
-            .join('');
+    const { config, brief, schedule } = portalData;
+    const steps = [
+      {
+        num: '01',
+        date: '19 – 30 DEC',
+        title: 'Register your team',
+        note: 'Forms for every ACM Mahotsav event are open until 30 December.',
+      },
+      {
+        num: '02',
+        date: '5 JAN',
+        title: 'Read the Kickstarter',
+        note: 'A short guide to hackathons, shared on the ACM Mahotsav WhatsApp group.',
+      },
+      {
+        num: '03',
+        date: '6 JAN · 6:00 PM',
+        title: 'Get the statements',
+        note: 'All tracks go live on the Problem statements page. Plan before you arrive.',
+      },
+      {
+        num: '04',
+        date: '7 JAN',
+        title: 'Build and present',
+        note: 'Build on campus, demo to the judges, and hear the results that evening.',
+      },
+    ];
+
+    const dayPlan = [
+      { flex: 4, color: '#3aaee8', time: '8:30 AM – 12:30 PM', title: 'Build', note: 'Development and problem-solving.' },
+      { flex: 1, color: '#dcdfe2', time: '12:30 – 1:30 PM', title: 'Lunch', note: '' },
+      { flex: 2, color: '#23272b', time: '1:30 – 3:30 PM', title: 'Evaluation', note: 'Present to the judging panel.' },
+      { flex: 1.4, color: '#9ed7f5', time: 'EVENING', title: 'Winners', note: 'Announced on the Results page.' },
+    ];
+
+    const releaseShort = String(config.releaseLabel || '6 JAN, 6:00 PM').replace(/^RELEASES\s+/i, '');
+    const eventDayInfo = splitDateLabel(
+      schedule.days && schedule.days.length > 0 ? schedule.days[schedule.days.length - 1].dateLabel : '7 JAN 2027'
+    );
+    const dayNumDisplay = /^\d+$/.test(eventDayInfo.big) ? eventDayInfo.big : '07';
 
     return `
       <section>
-        <div class="kicker-row">
-          <div class="kicker-left">
-            <span class="accent-bar"></span>
-            <span class="mono muted">${esc(config.eventName)} / THE BRIEF</span>
+        <div class="pg-top">
+          <div class="pg-top-left">
+            <span class="pg-rule"></span>
+            <span class="bf-mono">${esc(config.eventName)} / THE BRIEF</span>
           </div>
-          <span class="mono muted">${esc(config.campusLocation.toUpperCase())}</span>
-        </div>
-        <h1 class="hero-title">The brief</h1>
-        <div class="hairline" style="margin-top:clamp(36px,4.5vw,72px)"></div>
-
-        <div class="intro-grid">
-          <p class="intro-lead">${esc(brief.headline)}</p>
-          <div class="meta-col">
-            <div class="meta-item">
-              <span class="mono muted" style="font-size:13px">01 / DATE</span>
-              <span class="meta-value">${esc(brief.eventDate)}</span>
-            </div>
-            <div class="meta-item">
-              <span class="mono muted" style="font-size:13px">02 / VENUE</span>
-              <span class="meta-value">${esc(brief.venue)}</span>
-            </div>
-          </div>
+          <span class="bf-mono">${esc(config.eventTagline.replace(/^.+?[—–-]\s*/, '') || config.campusLocation)}</span>
         </div>
 
-        <p style="font-size:19px;line-height:1.65;color:var(--muted);max-width:780px;margin:0 0 36px;white-space:pre-line">${esc(brief.summary)}</p>
-        <div style="border-top:1px solid var(--line-strong)">${sectionsHtml}</div>
+        <div class="bf-hero">
+          <div class="bf-hero-col">
+            <h1 class="bf-h1">One day.<br>One problem.<br><span class="bf-accent">One build.</span></h1>
+            <p class="bf-lead">${esc(brief.summary)}</p>
+            <div class="bf-cta-row">
+              <a href="#problems" class="bf-btn bf-btn-dark">Problem statements <span aria-hidden="true">→</span></a>
+              <a href="#schedule" class="bf-btn">Full schedule <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+          <aside class="bf-card">
+            <span class="bf-card-bar"></span>
+            <span class="bf-mono bf-mono-light">HACKATHON DAY</span>
+            <span class="bf-card-date">${esc(dayNumDisplay)}</span>
+            <span class="bf-card-sub">${esc(brief.eventDate.replace(/,\s*/, '\n')).replace(/\n/g, '<br>')}</span>
+            <div class="bf-card-sep"></div>
+            <div class="bf-card-row"><span class="bf-mono bf-mono-light">VENUE</span><span>${esc(brief.venue)}</span></div>
+            <div class="bf-card-row"><span class="bf-mono bf-mono-light">STATEMENTS</span><span>${esc(releaseShort)}</span></div>
+            <div class="bf-card-row"><span class="bf-mono bf-mono-light">HOSTED BY</span><span>ACM KLH Student Chapter</span></div>
+          </aside>
+        </div>
+
+        <div class="bf-block">
+          <div class="bf-block-head">
+            <span class="bf-mono">01 / HOW IT WORKS</span>
+            <h2 class="bf-h2">From registration to results</h2>
+          </div>
+          <ol class="bf-steps">
+            ${steps
+              .map(
+                (st) => `
+              <li class="bf-step">
+                <span class="bf-step-num">${esc(st.num)}</span>
+                <span class="bf-step-dot"></span>
+                <span class="bf-mono bf-mono-blue">${esc(st.date)}</span>
+                <span class="bf-step-title">${esc(st.title)}</span>
+                <span class="bf-body">${esc(st.note)}</span>
+              </li>`
+              )
+              .join('')}
+          </ol>
+        </div>
+
+        <div class="bf-block">
+          <div class="bf-block-head">
+            <span class="bf-mono">02 / THE DAY</span>
+            <h2 class="bf-h2">${esc(brief.eventDate.replace(/\s+\d{4}$/, ''))}</h2>
+          </div>
+          <div class="bf-bar" role="list">
+            ${dayPlan
+              .map(
+                (seg) => `
+              <div role="listitem" class="bf-seg" style="flex:${seg.flex}">
+                <span class="bf-seg-fill" style="background:${seg.color}"></span>
+                <span class="bf-mono">${esc(seg.time)}</span>
+                <span class="bf-seg-title">${esc(seg.title)}</span>
+                ${seg.note ? `<span class="bf-body" style="font-size:14px">${esc(seg.note)}</span>` : ''}
+              </div>`
+              )
+              .join('')}
+          </div>
+        </div>
+
+        <div class="bf-block bf-block-last">
+          <div class="bf-block-head">
+            <span class="bf-mono">03 / WHAT WE LOOK FOR</span>
+            <h2 class="bf-h2">Format, deliverables, judging</h2>
+          </div>
+          <div class="bf-grid">
+            <div class="bf-tile">
+              <span class="bf-mono">FORMAT</span>
+              <span class="bf-tile-title">Pick one statement</span>
+              <span class="bf-body">Statements are grouped by track. Your team chooses one and builds an intelligent full-stack application around it during the 8:30 AM – 12:30 PM build session.</span>
+            </div>
+            <div class="bf-tile">
+              <span class="bf-mono">DELIVERABLES</span>
+              <span class="bf-tile-title">Show it working</span>
+              <ul class="bf-list">
+                <li>A working full-stack prototype</li>
+                <li>Its source repository</li>
+                <li>A live demo for the judging panel</li>
+              </ul>
+            </div>
+            <div class="bf-tile">
+              <span class="bf-mono">JUDGING</span>
+              <span class="bf-tile-title">Four criteria</span>
+              <div class="bf-chips">
+                <span class="bf-chip">Problem fit</span>
+                <span class="bf-chip">Technical execution</span>
+                <span class="bf-chip">Usability</span>
+                <span class="bf-chip">Real-world impact</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <a href="#schedule" class="bf-callout">
+          <span class="bf-mono bf-mono-blue">FIRST HACKATHON?</span>
+          <span class="bf-callout-title">Read the Hackathon Kickstarter on 5 January.</span>
+          <span class="bf-body" style="max-width:40em">A short guide for first-year students on how hackathons work and what to expect on the day. It will be shared on the official ACM Mahotsav WhatsApp group.</span>
+        </a>
       </section>`;
   }
 
@@ -97,45 +238,47 @@
         ? problems.tracks
         : problems.tracks.filter((t) => t.num === selectedTrack);
 
+    const rel = parseReleaseTime(problems.releaseDateText);
+
     const chipsHtml = problems.chips
-      .map(
-        (c) =>
-          `<button class="chip ${selectedTrack === c.key ? 'active' : ''}" data-track-chip="${esc(c.key)}">${esc(c.label)}</button>`
-      )
+      .map((c) => {
+        const active = selectedTrack === c.key;
+        return `<button type="button" class="pg-chip ${active ? 'pg-chip-on' : ''}" aria-pressed="${active ? 'true' : 'false'}" data-track-chip="${esc(c.key)}">${esc(c.label)}</button>`;
+      })
       .join('');
 
     const tracksHtml =
       visibleTracks.length === 0
-        ? '<p class="muted" style="padding:36px 0">No tracks published yet.</p>'
+        ? '<p class="bf-body" style="padding:36px 0">No tracks published yet.</p>'
         : visibleTracks
             .map(
-              (t) => `
-      <div class="track-block">
-        <div class="track-head">
-          <div>
-            <span class="mono muted" style="font-size:14px">TRACK ${esc(t.num)}</span>
-            <h2>${esc(t.name)}</h2>
+              (t, idx) => `
+      <div class="bf-block ${idx === visibleTracks.length - 1 ? 'bf-block-last' : ''}">
+        <div class="pg-track-head">
+          <div class="pg-track-title-col">
+            <span class="bf-mono bf-mono-blue">TRACK ${esc(t.num)}</span>
+            <h2 class="bf-h2">${esc(t.name)}</h2>
+            ${t.description ? `<p class="bf-body" style="margin:0;max-width:760px;white-space:pre-line">${esc(t.description)}</p>` : ''}
           </div>
-          <span class="mono muted" style="font-size:14px">${esc(t.countLabel)}</span>
+          <span class="bf-mono">${esc(t.countLabel)}</span>
         </div>
-        ${t.description ? `<p class="muted" style="margin:18px 0 0;font-size:16px;max-width:760px;white-space:pre-line">${esc(t.description)}</p>` : ''}
         ${
           t.statements.length === 0
-            ? '<p class="muted" style="padding:28px 0;border-bottom:1px solid var(--line)">Statements for this track will appear here shortly.</p>'
-            : t.statements
-                .map(
-                  (s) => `
-          <article class="statement-card">
-            <span class="statement-code">${esc(s.id)}</span>
-            <div class="statement-content">
-              <h3>${esc(s.title)}</h3>
-              <p>${esc(s.body)}</p>
-              ${s.constraints ? `<div class="statement-meta"><strong class="mono" style="font-size:12px">CONSTRAINTS:</strong>\n${esc(s.constraints)}</div>` : ''}
-              ${s.evaluationNotes ? `<div class="statement-meta"><strong class="mono" style="font-size:12px">EVALUATION:</strong>\n${esc(s.evaluationNotes)}</div>` : ''}
-            </div>
-          </article>`
-                )
-                .join('')
+            ? '<p class="bf-body">Statements for this track will appear here shortly.</p>'
+            : `<div class="pg-cards">
+                ${t.statements
+                  .map(
+                    (s) => `
+                  <article class="pg-card">
+                    <span class="pg-badge">${esc(s.id)}</span>
+                    <h3 class="pg-card-title">${esc(s.title)}</h3>
+                    <p class="bf-body" style="margin:0;white-space:pre-line">${esc(s.body)}</p>
+                    ${s.constraints ? `<div class="pg-meta"><strong class="bf-mono" style="font-size:12px">CONSTRAINTS:</strong>\n${esc(s.constraints)}</div>` : ''}
+                    ${s.evaluationNotes ? `<div class="pg-meta"><strong class="bf-mono" style="font-size:12px">EVALUATION:</strong>\n${esc(s.evaluationNotes)}</div>` : ''}
+                  </article>`
+                  )
+                  .join('')}
+              </div>`
         }
       </div>`
             )
@@ -143,140 +286,160 @@
 
     return `
       <section>
-        <div class="kicker-row">
-          <div class="kicker-left">
-            <span class="accent-bar"></span>
-            <span class="mono muted">${esc(config.eventName)} / PROBLEM STATEMENTS</span>
+        <div class="pg-top">
+          <div class="pg-top-left">
+            <span class="pg-rule"></span>
+            <span class="bf-mono">${esc(config.eventName)} / PROBLEM STATEMENTS</span>
           </div>
-          <span class="mono muted">${esc(problems.releaseLabel)}</span>
+          <span class="bf-mono">${esc(problems.releaseLabel)}</span>
         </div>
-        <h1 class="hero-title">Problem statements</h1>
-        <div class="hairline" style="margin-top:clamp(36px,4.5vw,72px)"></div>
 
-        <div class="intro-grid">
-          <p class="intro-lead">${esc(problems.intro)}</p>
-          <div class="meta-col">
-            <div class="meta-item">
-              <span class="mono muted" style="font-size:13px">01 / RELEASE</span>
-              <span class="meta-value">${esc(problems.releaseDateText)}</span>
-            </div>
-            <div class="meta-item">
-              <span class="mono muted" style="font-size:13px">02 / TRACKS</span>
-              <span class="meta-value">${esc(problems.trackSummary)}</span>
-            </div>
+        <div class="bf-hero">
+          <div class="bf-hero-col">
+            <h1 class="bf-h1">Problem<br>statements</h1>
+            <p class="bf-lead">${esc(problems.intro)}</p>
           </div>
+          <aside class="bf-card">
+            <span class="bf-card-bar"></span>
+            <span class="bf-mono bf-mono-light">RELEASE</span>
+            <span class="bf-card-date">${esc(rel.num)}${rel.ampm ? `<span class="bf-card-ampm">${esc(rel.ampm)}</span>` : ''}</span>
+            <span class="bf-card-sub">${esc(rel.sub).replace(/\n/g, '<br>')}</span>
+            <div class="bf-card-sep"></div>
+            <div class="bf-card-row"><span class="bf-mono bf-mono-light">TRACKS</span><span>${esc(problems.trackSummary)}</span></div>
+            <div class="bf-card-row"><span class="bf-mono bf-mono-light">HACKATHON</span><span>${esc(config.eventDate)}</span></div>
+          </aside>
         </div>
 
         ${
           problems.pending
-            ? `<div class="status-banner">
-                <span class="status-dot"></span>
-                <span class="mono" style="font-size:14px">NOT YET RELEASED</span>
-                <span class="muted">The structure below shows how statements will appear. Titles and descriptions are published on ${esc(problems.releaseDateText)}.</span>
-                <button type="button" class="btn btn-sm" id="btn-refresh-portal" style="margin-left:auto">CHECK FOR RELEASE</button>
+            ? `<div class="pg-status">
+                <span class="pg-pulse"></span>
+                <span class="bf-mono" style="color:var(--ink)">NOT YET RELEASED</span>
+                <span class="bf-body">The structure below shows how statements will appear. Titles and descriptions go live on ${esc(problems.releaseDateText)}.</span>
+                <button type="button" class="bf-btn bf-btn-sm" id="btn-refresh-portal" style="margin-left:auto">CHECK FOR RELEASE</button>
               </div>`
             : ''
         }
 
-        <div class="chip-row">
-          <span class="mono muted" style="font-size:13px;margin-right:8px">FILTER</span>
+        <div class="pg-filter">
+          <span class="bf-mono">FILTER</span>
           ${chipsHtml}
         </div>
         ${tracksHtml}
+        <div style="height:clamp(24px,3vw,48px)"></div>
       </section>`;
   }
 
   function renderSchedule() {
     const { config, schedule } = portalData;
-    const dayCountLabel = `${schedule.days.length} ${schedule.days.length === 1 ? 'DAY' : 'DAYS'}`;
     const daysHtml =
       schedule.days.length === 0
-        ? '<p class="muted" style="padding:36px 0">Schedule details will be announced soon.</p>'
+        ? '<p class="bf-body" style="padding:36px 0">Schedule details will be announced soon.</p>'
         : schedule.days
-            .map(
-              (d) => `
-      <div class="day-block">
-        <div>
-          <span class="mono muted" style="font-size:14px">DAY ${esc(d.num)} / ${esc(d.dateLabel)}</span>
-          <h2 class="day-title">${esc(d.name)}</h2>
-          <span class="muted" style="font-size:18px;line-height:1.5">${esc(d.summary)}</span>
+            .map((d) => {
+              const dt = splitDateLabel(d.dateLabel);
+              return `
+      <div class="sc-day">
+        <div class="sc-date">
+          <span class="sc-big">${esc(dt.big)}</span>
+          ${dt.month ? `<span class="bf-mono">${esc(dt.month)}</span>` : ''}
         </div>
-        <ol class="timeline">
+        <div class="sc-head">
+          <span class="bf-mono bf-mono-blue">STEP ${esc(d.num)}</span>
+          <h2 class="bf-h2">${esc(d.name)}</h2>
+          <span class="bf-body">${esc(d.summary)}</span>
+        </div>
+        <ol class="sc-items">
           ${
             d.items.length === 0
-              ? '<li><span class="mono muted">TBA</span><div class="muted">Timings to be announced.</div></li>'
+              ? '<li class="sc-item"><span class="sc-time">TBA</span><span class="bf-body">Timings to be announced.</span></li>'
               : d.items
                   .map(
                     (item) => `
-            <li>
-              <span class="mono muted" style="font-size:15px;padding-top:4px">${esc(item.time)}</span>
-              <div style="display:flex;flex-direction:column;gap:8px">
-                <span class="display" style="font-weight:500;font-size:clamp(22px,1.8vw,30px)">${esc(item.title)}</span>
-                <span class="muted" style="font-size:16px;line-height:1.6;white-space:pre-line">${esc(item.note)}</span>
-              </div>
+            <li class="sc-item">
+              <span class="sc-time">${esc(item.time)}</span>
+              <span class="sc-item-title">${esc(item.title)}</span>
+              ${item.note ? `<span class="bf-body" style="font-size:clamp(14px,0.95vw,16px);white-space:pre-line">${esc(item.note)}</span>` : ''}
             </li>`
                   )
                   .join('')
           }
         </ol>
-      </div>`
-            )
+      </div>`;
+            })
             .join('');
 
     return `
       <section>
-        <div class="kicker-row">
-          <div class="kicker-left">
-            <span class="accent-bar"></span>
-            <span class="mono muted">${esc(config.eventName)} / SCHEDULE</span>
+        <div class="pg-top">
+          <div class="pg-top-left">
+            <span class="pg-rule"></span>
+            <span class="bf-mono">${esc(config.eventName)} / SCHEDULE</span>
           </div>
-          <span class="mono muted">${esc(dayCountLabel)}</span>
+          <span class="bf-mono">19 DEC – 7 JAN</span>
         </div>
-        <h1 class="hero-title">Schedule</h1>
-        <div class="hairline" style="margin-top:clamp(36px,4.5vw,72px)"></div>
 
-        <div class="intro-grid">
-          <p class="intro-lead">${esc(schedule.intro)}</p>
-          <div class="meta-col">
-            <div class="meta-item">
-              <span class="mono muted" style="font-size:13px">01 / DATE</span>
-              <span class="meta-value">${esc(schedule.date)}</span>
-            </div>
-            <div class="meta-item">
-              <span class="mono muted" style="font-size:13px">02 / VENUE</span>
-              <span class="meta-value">${esc(schedule.venue)}</span>
-            </div>
+        <div class="bf-hero">
+          <div class="bf-hero-col">
+            <h1 class="bf-h1">Schedule</h1>
+            <p class="bf-lead">${esc(schedule.intro)}</p>
           </div>
+          <aside class="bf-card">
+            <span class="bf-card-bar"></span>
+            <span class="bf-mono bf-mono-light">HACKATHON DAY</span>
+            <span class="bf-card-date">07</span>
+            <span class="bf-card-sub">Thursday<br>January 2027</span>
+            <div class="bf-card-sep"></div>
+            <div class="bf-card-row"><span class="bf-mono bf-mono-light">VENUE</span><span>${esc(schedule.venue)}</span></div>
+            <div class="bf-card-row"><span class="bf-mono bf-mono-light">STARTS</span><span>8:30 AM</span></div>
+          </aside>
         </div>
+
         ${daysHtml}
-        ${schedule.footerNote ? `<p class="mono muted" style="margin:0;padding:24px 0 0;border-top:1px solid var(--line);font-size:13px">${esc(schedule.footerNote)}</p>` : ''}
+
+        ${
+          schedule.footerNote
+            ? `<div class="bf-callout">
+                <span class="bf-mono bf-mono-blue">ACM MAHOTSAV 2027</span>
+                <span class="bf-callout-title">Esports and cultural events follow on 8 January.</span>
+                <span class="bf-body" style="max-width:44em">${esc(schedule.footerNote)}</span>
+              </div>`
+            : ''
+        }
       </section>`;
   }
 
   function renderResults() {
     const { config, results } = portalData;
+    const styleByRank = {
+      1: { order: 2, h: '300px', bg: '#23272b', fg: '#ffffff' },
+      2: { order: 1, h: '220px', bg: '#3aaee8', fg: '#ffffff' },
+      3: { order: 3, h: '160px', bg: '#eef7fd', fg: '#23272b' },
+    };
+
     const podiumHtml = results.podium
       .map((p) => {
+        const st = styleByRank[p.rank] || { order: p.rank, h: '160px', bg: '#eef7fd', fg: '#23272b' };
         const demoHref = safeUrl(p.projectUrl);
         const repoHref = safeUrl(p.repoUrl);
         return `
-      <div class="podium-card">
-        <span class="mono muted" style="font-size:14px">${esc(p.place)}</span>
-        <span class="podium-num">${esc(p.num)}</span>
-        <div style="display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--line)">
-          <span class="mono muted" style="font-size:12px;padding-top:8px">TEAM</span>
-          <span class="display" style="font-weight:500;font-size:clamp(22px,1.9vw,32px)">${esc(p.team)}</span>
-          <span class="mono muted" style="font-size:12px;padding-top:8px">PROJECT</span>
-          <span style="font-size:18px;line-height:1.5">${esc(p.project)}</span>
-          ${p.trackName ? `<span class="mono muted" style="font-size:12px;padding-top:4px">TRACK: ${esc(p.trackName.toUpperCase())}</span>` : ''}
+      <div class="rs-place" style="order:${st.order}">
+        <div class="rs-info">
+          <span class="bf-mono bf-mono-blue">${esc(p.place)}</span>
+          <span class="rs-team">${esc(p.team)}</span>
+          <span class="bf-body" style="font-size:15px">${esc(p.project)}</span>
+          ${p.trackName ? `<span class="bf-mono" style="font-size:12px">TRACK: ${esc(p.trackName.toUpperCase())}</span>` : ''}
           ${
             demoHref || repoHref
-              ? `<div style="display:flex;gap:16px;padding-top:8px;font-size:13px" class="mono">
-                  ${demoHref ? `<a href="${esc(demoHref)}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">DEMO</a>` : ''}
-                  ${repoHref ? `<a href="${esc(repoHref)}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">REPO</a>` : ''}
+              ? `<div class="rs-links">
+                  ${demoHref ? `<a href="${esc(demoHref)}" target="_blank" rel="noopener noreferrer">DEMO</a>` : ''}
+                  ${repoHref ? `<a href="${esc(repoHref)}" target="_blank" rel="noopener noreferrer">REPO</a>` : ''}
                 </div>`
               : ''
           }
+        </div>
+        <div class="rs-block" style="height:${st.h};background:${st.bg};color:${st.fg}">
+          <span class="rs-num">${esc(p.num)}</span>
         </div>
       </div>`;
       })
@@ -284,42 +447,42 @@
 
     const showcaseHtml = results.showShowcase
       ? `
-      <div style="padding-top:clamp(56px,5.5vw,96px)">
-        <div class="track-head">
-          <div>
-            <span class="mono muted" style="font-size:14px">PROJECT SHOWCASE</span>
-            <h2>What the teams built</h2>
+      <div class="bf-block bf-block-last">
+        <div class="pg-track-head">
+          <div class="pg-track-title-col">
+            <span class="bf-mono">02 / PROJECT SHOWCASE</span>
+            <h2 class="bf-h2">What the teams built</h2>
           </div>
-          <span class="mono muted" style="font-size:14px">${results.published ? 'FEATURED BUILDS' : 'PUBLISHED AFTER JUDGING'}</span>
+          <span class="bf-mono">${results.published ? 'FEATURED BUILDS' : 'PUBLISHED AFTER JUDGING'}</span>
         </div>
-        <div class="showcase-grid">
+        <div class="rs-show">
           ${results.showcase
             .map((s) => {
               const imgHref = safeUrl(s.screenshotUrl);
               const demoHref = safeUrl(s.demoUrl);
               const repoHref = safeUrl(s.repoUrl);
               return `
-            <div style="display:flex;flex-direction:column;gap:14px">
-              <div class="showcase-thumb">
+            <article class="rs-proj">
+              <div class="rs-shot">
                 ${
                   imgHref
                     ? `<img src="${esc(imgHref)}" alt="${esc(s.title)}" loading="lazy" data-fallback-img="true">`
-                    : `<span class="mono muted" style="font-size:12px">PROJECT SCREENSHOT</span>`
+                    : `<span class="bf-mono">SCREENSHOT</span>`
                 }
               </div>
-              <span class="mono muted" style="font-size:13px">${esc(s.label)}${s.trackName ? ` / ${esc(s.trackName.toUpperCase())}` : ''}</span>
-              <span class="display" style="font-weight:500;font-size:24px">${esc(s.title)}</span>
-              <span class="muted" style="font-size:16px">${esc(s.team)}</span>
-              ${s.description ? `<p class="muted" style="margin:0;font-size:15px;line-height:1.5;white-space:pre-line">${esc(s.description)}</p>` : ''}
+              <span class="bf-mono bf-mono-blue">${esc(s.label)}${s.trackName ? ` / ${esc(s.trackName.toUpperCase())}` : ''}</span>
+              <span class="pg-card-title">${esc(s.title)}</span>
+              <span class="bf-body" style="font-size:15px">${esc(s.team)}</span>
+              ${s.description ? `<p class="bf-body" style="margin:0;font-size:15px;white-space:pre-line">${esc(s.description)}</p>` : ''}
               ${
                 demoHref || repoHref
-                  ? `<div style="display:flex;gap:16px;padding-top:4px;font-size:13px" class="mono">
-                      ${demoHref ? `<a href="${esc(demoHref)}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">DEMO</a>` : ''}
-                      ${repoHref ? `<a href="${esc(repoHref)}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">REPO</a>` : ''}
+                  ? `<div class="rs-links">
+                      ${demoHref ? `<a href="${esc(demoHref)}" target="_blank" rel="noopener noreferrer">DEMO</a>` : ''}
+                      ${repoHref ? `<a href="${esc(repoHref)}" target="_blank" rel="noopener noreferrer">REPO</a>` : ''}
                     </div>`
                   : ''
               }
-            </div>`;
+            </article>`;
             })
             .join('')}
         </div>
@@ -328,72 +491,89 @@
 
     return `
       <section>
-        <div class="kicker-row">
-          <div class="kicker-left">
-            <span class="accent-bar"></span>
-            <span class="mono muted">${esc(config.eventName)} / RESULTS</span>
+        <div class="pg-top">
+          <div class="pg-top-left">
+            <span class="pg-rule"></span>
+            <span class="bf-mono">${esc(config.eventName)} / RESULTS</span>
           </div>
-          <span class="mono muted">${esc(results.resultsStatus)}</span>
+          <span class="bf-mono">${esc(results.resultsStatus)}</span>
         </div>
-        <h1 class="hero-title">Results</h1>
-        <div class="hairline" style="margin-top:clamp(36px,4.5vw,72px)"></div>
-        <p class="intro-lead" style="padding:clamp(32px,3.5vw,56px) 0">${esc(results.intro)}</p>
-        <div class="podium-grid">${podiumHtml}</div>
+
+        <div class="bf-hero">
+          <div class="bf-hero-col">
+            <h1 class="bf-h1">Results</h1>
+            <p class="bf-lead">${esc(results.intro)}</p>
+          </div>
+          <aside class="bf-card">
+            <span class="bf-card-bar"></span>
+            <span class="bf-mono bf-mono-light">ANNOUNCEMENT</span>
+            <span class="bf-card-date">07</span>
+            <span class="bf-card-sub">January 2027<br>Evening</span>
+            <div class="bf-card-sep"></div>
+            <div class="bf-card-row"><span class="bf-mono bf-mono-light">STATUS</span><span>${esc(results.resultsStatus)}</span></div>
+            <div class="bf-card-row"><span class="bf-mono bf-mono-light">EVALUATION</span><span>1:30 – 3:30 PM</span></div>
+          </aside>
+        </div>
+
+        <div class="bf-block ${results.showShowcase ? '' : 'bf-block-last'}">
+          <div class="bf-block-head">
+            <span class="bf-mono">01 / PODIUM</span>
+            <h2 class="bf-h2">Top three teams</h2>
+          </div>
+          <div class="rs-podium">${podiumHtml}</div>
+        </div>
         ${showcaseHtml}
       </section>`;
   }
 
   function renderFaq() {
     const { config, faqs } = portalData;
-    if (selectedFaqCategory !== 'all' && !faqs.categories.includes(selectedFaqCategory)) {
-      selectedFaqCategory = 'all';
-    }
-    const cats = ['all', ...faqs.categories];
-    const items =
-      selectedFaqCategory === 'all'
-        ? faqs.items
-        : faqs.items.filter((f) => f.category === selectedFaqCategory);
     const countLabel = `${faqs.items.length} ${faqs.items.length === 1 ? 'QUESTION' : 'QUESTIONS'}`;
 
     return `
       <section>
-        <div class="kicker-row">
-          <div class="kicker-left">
-            <span class="accent-bar"></span>
-            <span class="mono muted">${esc(config.eventName)} / FAQ</span>
+        <div class="pg-top">
+          <div class="pg-top-left">
+            <span class="pg-rule"></span>
+            <span class="bf-mono">${esc(config.eventName)} / FAQ</span>
           </div>
-          <span class="mono muted">${esc(countLabel)}</span>
+          <span class="bf-mono">${esc(countLabel)}</span>
         </div>
-        <h1 class="hero-title">FAQ</h1>
-        <div class="hairline" style="margin-top:clamp(36px,4.5vw,72px)"></div>
-        <div class="chip-row">
-          <span class="mono muted" style="font-size:13px;margin-right:8px">CATEGORY</span>
-          ${cats
-            .map(
-              (c) =>
-                `<button class="chip ${selectedFaqCategory === c ? 'active' : ''}" data-faq-cat="${esc(c)}">${esc(c === 'all' ? 'ALL' : c.toUpperCase())}</button>`
-            )
-            .join('')}
+
+        <div class="bf-hero bf-hero-single">
+          <div class="bf-hero-col">
+            <h1 class="bf-h1">Questions,<br><span class="bf-accent">answered.</span></h1>
+            <p class="bf-lead">Registration, release timings, the day itself and results — everything participants usually ask before ${esc(config.eventName)}.</p>
+          </div>
         </div>
-        <div style="border-top:1px solid var(--line-strong);margin-top:24px">
+
+        <div class="fq-list">
           ${
-            items.length === 0
-              ? '<p class="muted" style="padding:32px 0">No questions posted yet.</p>'
-              : items
+            faqs.items.length === 0
+              ? '<p class="bf-body" style="padding:32px 0">No questions posted yet.</p>'
+              : faqs.items
                   .map(
                     (f, idx) => `
-            <article class="statement-card">
-              <span class="statement-code">Q-${String(idx + 1).padStart(2, '0')}</span>
-              <div class="statement-content">
-                <span class="mono muted" style="font-size:12px">${esc(f.category.toUpperCase())}</span>
-                <h3>${esc(f.question)}</h3>
-                <p>${esc(f.answer)}</p>
+            <details class="fq-item">
+              <summary class="fq-q">
+                <span class="bf-mono bf-mono-blue">${String(idx + 1).padStart(2, '0')}</span>
+                <span class="fq-text">${esc(f.question)}</span>
+                <span class="fq-icon" aria-hidden="true"></span>
+              </summary>
+              <div class="fq-a">
+                <span class="bf-mono">${esc(f.category)}</span>
+                <p class="bf-body" style="margin:0;max-width:44em;white-space:pre-line">${esc(f.answer)}</p>
               </div>
-            </article>`
+            </details>`
                   )
                   .join('')
           }
         </div>
+
+        <a href="#schedule" class="bf-callout">
+          <span class="bf-mono bf-mono-blue">STILL UNSURE?</span>
+          <span class="bf-callout-title">Check the full schedule, or ask on the ACM Mahotsav WhatsApp group.</span>
+        </a>
       </section>`;
   }
 
@@ -403,12 +583,12 @@
 
     const items = [
       {
-        label: 'ACM Instagram',
+        label: 'Instagram',
         url: safeUrl(config.acmInstagramUrl),
         icon: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>',
       },
       {
-        label: 'ACM LinkedIn',
+        label: 'LinkedIn',
         url: safeUrl(config.acmLinkedinUrl),
         icon: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>',
       },
@@ -436,15 +616,17 @@
     document.title = `${portalData.config.eventName} — ACM KLH Hackathon`;
     document.getElementById('hdr-chapter').textContent = portalData.config.chapterLabel;
     document.getElementById('hdr-campus').textContent = portalData.config.campusLocation;
+    const brandEl = document.getElementById('ftr-brand');
+    if (brandEl) brandEl.innerHTML = renderEventNameSplit(portalData.config.eventName);
     document.getElementById('ftr-event').textContent = portalData.config.eventTagline;
     renderFooterLinks(portalData.config);
 
     const root = document.getElementById('portal-root');
-    if (page === 'brief') root.innerHTML = renderBrief();
+    if (page === 'problems') root.innerHTML = renderProblems();
     else if (page === 'schedule') root.innerHTML = renderSchedule();
     else if (page === 'results') root.innerHTML = renderResults();
     else if (page === 'faq') root.innerHTML = renderFaq();
-    else root.innerHTML = renderProblems();
+    else root.innerHTML = renderBrief();
 
     root.querySelectorAll('[data-track-chip]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -453,18 +635,11 @@
       });
     });
 
-    root.querySelectorAll('[data-faq-cat]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        selectedFaqCategory = btn.dataset.faqCat;
-        render();
-      });
-    });
-
     root.querySelectorAll('img[data-fallback-img]').forEach((img) => {
       img.addEventListener('error', () => {
         const parent = img.parentElement;
         if (parent) {
-          parent.innerHTML = '<span class="mono muted" style="font-size:12px">PROJECT SCREENSHOT</span>';
+          parent.innerHTML = '<span class="bf-mono">SCREENSHOT</span>';
         }
       });
     });
@@ -492,9 +667,9 @@
     } catch (err) {
       const root = document.getElementById('portal-root');
       root.innerHTML = `
-        <div style="display:flex;flex-direction:column;gap:16px;align-items:flex-start;padding:24px 0">
-          <p class="mono" style="color:var(--danger);margin:0">${esc(err.message)}</p>
-          <button type="button" id="btn-retry-portal" class="btn btn-primary">RETRY</button>
+        <div class="portal-error">
+          <p class="bf-mono" style="color:var(--danger);margin:0">${esc(err.message)}</p>
+          <button type="button" id="btn-retry-portal" class="bf-btn bf-btn-dark">RETRY</button>
         </div>`;
       const retry = document.getElementById('btn-retry-portal');
       if (retry) retry.addEventListener('click', () => void loadPortal(true));
