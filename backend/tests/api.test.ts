@@ -128,6 +128,8 @@ describe('COGNIX 27 Hackathon Portal CMS & Admin API', () => {
     expect(pubBefore.body.tracks[0].name).toBe('Track name to be announced');
     expect(pubBefore.body.tracks[0].statements[0].title).toBe('Statement title to be announced');
     expect(pubBefore.body.tracks[0].statements[0].body).not.toContain('Secret problem description');
+    expect(pubBefore.body.tracks[0].statements[0].body).not.toContain('Friday');
+    expect(pubBefore.body.tracks[0].statements[0].body).toContain('Wednesday, 6 January 2027 at 6:00 PM');
 
     const adminView = await request(app)
       .get('/api/admin/tracks')

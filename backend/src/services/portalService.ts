@@ -1,7 +1,5 @@
+import { PLAN_PENDING_STATEMENT_BODY } from '../db/eventPlan';
 import type { DataStore, StatementDoc } from '../db/types';
-
-const PENDING_STATEMENT_BODY =
-  'The full problem description, constraints and evaluation notes will be published here when statements are released on Friday.';
 
 export class PortalService {
   constructor(private readonly store: DataStore) {}
@@ -19,6 +17,9 @@ export class PortalService {
 
     const released = config.problemsReleased;
     const unmask = Boolean(options.includeUnpublished) || released;
+    const pendingBody = config.releaseDateText
+      ? `The full problem description, constraints and evaluation notes will be published here on ${config.releaseDateText}.`
+      : PLAN_PENDING_STATEMENT_BODY;
 
     const byTrack = new Map<number, StatementDoc[]>();
     for (const s of stmtRows) {
@@ -34,7 +35,7 @@ export class PortalService {
         code: s.code,
         trackId: s.trackId,
         title: unmask ? s.title : 'Statement title to be announced',
-        body: unmask ? s.body : PENDING_STATEMENT_BODY,
+        body: unmask ? s.body : pendingBody,
         constraints: unmask ? s.constraints : '',
         evaluationNotes: unmask ? s.evaluationNotes : '',
         sortOrder: s.sortOrder,
