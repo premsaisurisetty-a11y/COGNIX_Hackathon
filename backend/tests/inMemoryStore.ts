@@ -55,7 +55,7 @@ export class InMemoryStore implements DataStore {
       this.config = {
         ...PLAN_CONFIG,
         chapterLabel: 'STUDENT CHAPTER',
-        campusLocation: 'Bachupally, Hyderabad',
+        campusLocation: 'Bowrampet, Hyderabad',
         problemsReleased: false,
         resultsStatus: 'TO BE ANNOUNCED',
         resultsPublished: false,

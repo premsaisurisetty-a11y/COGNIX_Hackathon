@@ -14,11 +14,12 @@
  */
 
 /** Bump this when the plan changes; servers re-apply it once on startup. */
-export const PLAN_VERSION = 'cognix27-mahotsav-v2';
+export const PLAN_VERSION = 'cognix27-mahotsav-v3';
 
 export const PLAN_CONFIG = {
   eventName: 'COGNIX ’27',
   eventTagline: 'COGNIX ’27 — ACM MAHOTSAV 2027',
+  campusLocation: 'Bowrampet, Hyderabad',
   eventDate: 'Thursday, 7 January 2027',
   venue: 'KLH Bowrampet Campus, Hyderabad',
   releaseLabel: 'RELEASES 6 JAN, 6:00 PM',
@@ -32,7 +33,7 @@ export const PLAN_CONFIG = {
   resultsIntro: 'Winning teams are announced on the evening of 7 January, after project evaluation.',
   briefHeadline: 'Build an intelligent full-stack application in one day.',
   briefSummary:
-    'Hosted by ACM KLH Student Chapter, Bachupally, Hyderabad, as part of ACM Mahotsav 2027. Problem statements are released at 6:00 PM on 6 January; teams build on campus on 7 January and present their projects for evaluation the same afternoon.',
+    'Hosted by ACM KLH Student Chapter, Bowrampet, Hyderabad, as part of ACM Mahotsav 2027. Problem statements are released at 6:00 PM on 6 January; teams build on campus on 7 January and present their projects for evaluation the same afternoon.',
 } as const;
 
 export const PLAN_PENDING_STATEMENT_BODY =

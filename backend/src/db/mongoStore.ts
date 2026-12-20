@@ -129,7 +129,7 @@ export class MongoStore implements DataStore {
           eventName: PLAN_CONFIG.eventName,
           eventTagline: PLAN_CONFIG.eventTagline,
           chapterLabel: 'STUDENT CHAPTER',
-          campusLocation: 'Bachupally, Hyderabad',
+          campusLocation: PLAN_CONFIG.campusLocation,
           eventDate: PLAN_CONFIG.eventDate,
           venue: PLAN_CONFIG.venue,
           releaseLabel: PLAN_CONFIG.releaseLabel,
