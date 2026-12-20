@@ -4,7 +4,7 @@ import vercelApp, { createApp } from '../src/app';
 import type { DataStore } from '../src/db/types';
 import { InMemoryStore } from './inMemoryStore';
 
-describe('COGNIX 26 Hackathon Portal CMS & Admin API', () => {
+describe('COGNIX 27 Hackathon Portal CMS & Admin API', () => {
   let store: DataStore;
   let app: ReturnType<typeof createApp>;
 
@@ -52,14 +52,16 @@ describe('COGNIX 26 Hackathon Portal CMS & Admin API', () => {
 
     const portal = await request(app).get('/api/portal');
     expect(portal.status).toBe(200);
-    expect(portal.body.config.eventName).toBe('COGNIX ’26');
+    expect(portal.body.config.eventName).toBe('COGNIX ’27');
     expect(portal.body.problems.released).toBe(false);
     expect(portal.body.problems.tracks).toHaveLength(2);
-    expect(portal.body.schedule.days).toHaveLength(2);
+    expect(portal.body.schedule.days).toHaveLength(4);
+    expect(portal.body.schedule.days[2].items[0].time).toBe('6:00 PM');
+    expect(portal.body.problems.releaseDateText).toBe('Wednesday, 6 January 2027 at 6:00 PM');
     expect(portal.body.results.podium).toHaveLength(3);
     expect(portal.body.results.showcase).toHaveLength(3);
-    expect(portal.body.brief.sections).toHaveLength(3);
-    expect(portal.body.faqs.items).toHaveLength(3);
+    expect(portal.body.brief.sections).toHaveLength(4);
+    expect(portal.body.faqs.items).toHaveLength(5);
   });
 
   it('enforces admin authentication and supports password change', async () => {
@@ -173,7 +175,7 @@ describe('COGNIX 26 Hackathon Portal CMS & Admin API', () => {
     const dayRes = await request(app)
       .post('/api/admin/schedule/days')
       .set('Authorization', `Bearer ${token}`)
-      .send({ num: '03', name: 'Sunday', dateLabel: 'MAR 15', summary: 'Showcase expo.', sortOrder: 3 });
+      .send({ num: '05', name: 'Sunday', dateLabel: 'MAR 15', summary: 'Showcase expo.', sortOrder: 5 });
     expect(dayRes.status).toBe(201);
 
     const itemRes = await request(app)
@@ -185,17 +187,17 @@ describe('COGNIX 26 Hackathon Portal CMS & Admin API', () => {
     const schedule = await request(app).get('/api/schedule');
     expect(schedule.status).toBe(200);
     expect(schedule.body.date).toBe('March 13–14, 2026');
-    expect(schedule.body.days).toHaveLength(3);
-    expect(schedule.body.days[2].items[0].title).toBe('Community Demo Day');
+    expect(schedule.body.days).toHaveLength(5);
+    expect(schedule.body.days[4].items[0].title).toBe('Community Demo Day');
 
     const briefAdd = await request(app)
       .post('/api/admin/brief/sections')
       .set('Authorization', `Bearer ${token}`)
-      .send({ num: '04', heading: 'Team Size', body: 'Teams of 2 to 4 students.', sortOrder: 4 });
+      .send({ num: '05', heading: 'Team Size', body: 'Teams of 2 to 4 students.', sortOrder: 5 });
     expect(briefAdd.status).toBe(201);
 
     const briefRes = await request(app).get('/api/brief');
-    expect(briefRes.body.sections).toHaveLength(4);
+    expect(briefRes.body.sections).toHaveLength(5);
 
     const faqAdd = await request(app)
       .post('/api/admin/faqs')

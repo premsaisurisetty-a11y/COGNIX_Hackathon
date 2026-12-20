@@ -1,7 +1,7 @@
 {
   "name": "cognix-26-backend",
   "version": "1.0.0",
-  "description": "Hackathon Portal CMS & Admin API for COGNIX '26 (ACM KLH Student Chapter)",
+  "description": "Hackathon Portal CMS & Admin API for COGNIX '27 (ACM KLH Student Chapter)",
   "engines": {
     "node": ">=20.0.0"
   },
@@ -10,6 +10,7 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "seed": "tsx src/db/seed.ts",
+    "apply-plan": "tsx src/db/applyPlan.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

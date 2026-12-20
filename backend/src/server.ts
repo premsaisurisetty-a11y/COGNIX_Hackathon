@@ -18,7 +18,7 @@ async function bootstrap() {
   const app = createApp({ store });
 
   const server = app.listen(env.port, () => {
-    console.log(`COGNIX '26 Backend API running on http://localhost:${env.port}`);
+    console.log(`COGNIX '27 Backend API running on http://localhost:${env.port}`);
     console.log('Connected to MongoDB');
   });
 
@@ -36,7 +36,7 @@ async function bootstrap() {
 
 if (!process.env.VERCEL) {
   bootstrap().catch((err) => {
-    console.error("Failed to start COGNIX '26 Backend:", err);
+    console.error("Failed to start COGNIX '27 Backend:", err);
     process.exit(1);
   });
 }

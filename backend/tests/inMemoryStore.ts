@@ -13,6 +13,13 @@ import type {
   TrackDoc,
   UploadedFileDoc,
 } from '../src/db/types';
+import {
+  PLAN_BRIEF_SECTIONS,
+  PLAN_CONFIG,
+  PLAN_FAQS,
+  PLAN_PENDING_STATEMENT_BODY,
+  PLAN_SCHEDULE,
+} from '../src/db/eventPlan';
 import { conflict } from '../src/utils/httpError';
 import { hashPassword } from '../src/utils/password';
 
@@ -46,27 +53,13 @@ export class InMemoryStore implements DataStore {
   async seedDefaultsIfEmpty(options: SeedOptions): Promise<void> {
     if (!this.config) {
       this.config = {
-        eventName: 'COGNIX ’26',
-        eventTagline: 'COGNIX ’26 — WORKING EVENT NAME',
+        ...PLAN_CONFIG,
         chapterLabel: 'STUDENT CHAPTER',
         campusLocation: 'Bachupally, Hyderabad',
-        eventDate: 'To be announced',
-        venue: 'Venue to be announced',
-        releaseLabel: 'RELEASED FRIDAY',
-        releaseDateText: 'Friday, date to be announced',
         problemsReleased: false,
-        problemsIntro:
-          'Statements are grouped by track. Pick one and build an intelligent full-stack application around it.',
-        scheduleIntro: 'Problem statements go out on Friday. The hackathon runs on Saturday.',
-        scheduleFooterNote:
-          'TIMINGS TO BE CONFIRMED. THIS PAGE WILL BE UPDATED AS THE SCHEDULE IS FINALISED.',
         resultsStatus: 'TO BE ANNOUNCED',
         resultsPublished: false,
-        resultsIntro: 'Winning teams are announced at the close of the Saturday hackathon.',
         showShowcase: true,
-        briefHeadline: 'Build an intelligent full-stack application in one weekend.',
-        briefSummary:
-          'Hosted by ACM KLH Student Chapter, Bachupally, Hyderabad. Problem statements are released on Friday and teams build, submit, and demo on Saturday.',
         acmInstagramUrl: 'https://www.instagram.com/acm_klh',
         acmLinkedinUrl: 'https://www.linkedin.com/company/klhbachupallyacm/',
         acmWebsiteUrl: 'https://www.acmklh.com',
@@ -75,8 +68,7 @@ export class InMemoryStore implements DataStore {
     }
 
     if (this.tracks.length === 0) {
-      const body =
-        'The full problem description, constraints and evaluation notes will be published here when statements are released on Friday.';
+      const body = PLAN_PENDING_STATEMENT_BODY;
       const t1 = await this.createTrack({ num: '01', name: 'Track name to be announced', description: '', sortOrder: 1 });
       await this.createStatement({ code: 'PS-01', trackId: t1.id, title: 'Statement title to be announced', body, constraints: '', evaluationNotes: '', sortOrder: 1 });
       await this.createStatement({ code: 'PS-02', trackId: t1.id, title: 'Statement title to be announced', body, constraints: '', evaluationNotes: '', sortOrder: 2 });
@@ -86,12 +78,12 @@ export class InMemoryStore implements DataStore {
     }
 
     if (this.days.length === 0) {
-      const d1 = await this.createScheduleDay({ num: '01', name: 'Friday', dateLabel: 'DATE TBA', summary: 'Problem statements released.', sortOrder: 1 });
-      await this.createScheduleItem(d1.id, { time: 'TBA', title: 'Problem statement release', note: 'All tracks and statements published on the Problem statements page.', sortOrder: 1 });
-      const d2 = await this.createScheduleDay({ num: '02', name: 'Saturday', dateLabel: 'DATE TBA', summary: 'The hackathon.', sortOrder: 2 });
-      await this.createScheduleItem(d2.id, { time: 'TBA', title: 'Hacking begins', note: 'Further details to be announced.', sortOrder: 1 });
-      await this.createScheduleItem(d2.id, { time: 'TBA', title: 'Submissions close', note: 'Further details to be announced.', sortOrder: 2 });
-      await this.createScheduleItem(d2.id, { time: 'TBA', title: 'Results announced', note: 'Winners published on the Results page.', sortOrder: 3 });
+      let dayOrder = 1;
+      for (const day of PLAN_SCHEDULE) {
+        const d = await this.createScheduleDay({ num: day.num, name: day.name, dateLabel: day.dateLabel, summary: day.summary, sortOrder: dayOrder++ });
+        let itemOrder = 1;
+        for (const item of day.items) await this.createScheduleItem(d.id, { ...item, sortOrder: itemOrder++ });
+      }
     }
 
     if (this.podium.length === 0) {
@@ -107,15 +99,13 @@ export class InMemoryStore implements DataStore {
     }
 
     if (this.briefSections.length === 0) {
-      await this.createBriefSection({ num: '01', heading: 'Format', body: 'Format details', sortOrder: 1 });
-      await this.createBriefSection({ num: '02', heading: 'Deliverables', body: 'Deliverables details', sortOrder: 2 });
-      await this.createBriefSection({ num: '03', heading: 'Evaluation', body: 'Evaluation details', sortOrder: 3 });
+      let order = 1;
+      for (const section of PLAN_BRIEF_SECTIONS) await this.createBriefSection({ ...section, sortOrder: order++ });
     }
 
     if (this.faqs.length === 0) {
-      await this.createFaq({ question: 'When are statements released?', answer: 'Friday.', category: 'General', sortOrder: 1 });
-      await this.createFaq({ question: 'When is the hackathon?', answer: 'Saturday.', category: 'Schedule', sortOrder: 2 });
-      await this.createFaq({ question: 'Where are results published?', answer: 'Results page.', category: 'Results', sortOrder: 3 });
+      let order = 1;
+      for (const faq of PLAN_FAQS) await this.createFaq({ ...faq, sortOrder: order++ });
     }
 
     if (this.admins.length === 0) {

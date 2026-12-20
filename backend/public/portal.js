@@ -172,7 +172,7 @@
             ? `<div class="status-banner">
                 <span class="status-dot"></span>
                 <span class="mono" style="font-size:14px">NOT YET RELEASED</span>
-                <span class="muted">The structure below shows how statements will appear. Titles and descriptions are published on Friday.</span>
+                <span class="muted">The structure below shows how statements will appear. Titles and descriptions are published on ${esc(problems.releaseDateText)}.</span>
                 <button type="button" class="btn btn-sm" id="btn-refresh-portal" style="margin-left:auto">CHECK FOR RELEASE</button>
               </div>`
             : ''

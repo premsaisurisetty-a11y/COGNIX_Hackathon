@@ -15,6 +15,15 @@ import type {
   TrackDoc,
   UploadedFileDoc,
 } from './types';
+import {
+  PLAN_BRIEF_SECTIONS,
+  PLAN_CONFIG,
+  PLAN_FAQS,
+  PLAN_PENDING_STATEMENT_BODY,
+  PLAN_SCHEDULE,
+  PLAN_VERSION,
+} from './eventPlan';
+import { applyEventPlan } from './planSync';
 
 interface CounterDoc {
   _id: string;
@@ -117,30 +126,28 @@ export class MongoStore implements DataStore {
       {
         $setOnInsert: {
           _id: 1,
-          eventName: 'COGNIX ’26',
-          eventTagline: 'COGNIX ’26 — WORKING EVENT NAME',
+          eventName: PLAN_CONFIG.eventName,
+          eventTagline: PLAN_CONFIG.eventTagline,
           chapterLabel: 'STUDENT CHAPTER',
           campusLocation: 'Bachupally, Hyderabad',
-          eventDate: 'To be announced',
-          venue: 'Venue to be announced',
-          releaseLabel: 'RELEASED FRIDAY',
-          releaseDateText: 'Friday, date to be announced',
+          eventDate: PLAN_CONFIG.eventDate,
+          venue: PLAN_CONFIG.venue,
+          releaseLabel: PLAN_CONFIG.releaseLabel,
+          releaseDateText: PLAN_CONFIG.releaseDateText,
           problemsReleased: false,
-          problemsIntro:
-            'Statements are grouped by track. Pick one and build an intelligent full-stack application around it.',
-          scheduleIntro: 'Problem statements go out on Friday. The hackathon runs on Saturday.',
-          scheduleFooterNote:
-            'TIMINGS TO BE CONFIRMED. THIS PAGE WILL BE UPDATED AS THE SCHEDULE IS FINALISED.',
+          problemsIntro: PLAN_CONFIG.problemsIntro,
+          scheduleIntro: PLAN_CONFIG.scheduleIntro,
+          scheduleFooterNote: PLAN_CONFIG.scheduleFooterNote,
           resultsStatus: 'TO BE ANNOUNCED',
           resultsPublished: false,
-          resultsIntro: 'Winning teams are announced at the close of the Saturday hackathon.',
+          resultsIntro: PLAN_CONFIG.resultsIntro,
           showShowcase: true,
-          briefHeadline: 'Build an intelligent full-stack application in one weekend.',
-          briefSummary:
-            'Hosted by ACM KLH Student Chapter, Bachupally, Hyderabad. Problem statements are released on Friday and teams build, submit, and demo on Saturday.',
+          briefHeadline: PLAN_CONFIG.briefHeadline,
+          briefSummary: PLAN_CONFIG.briefSummary,
           acmInstagramUrl: 'https://www.instagram.com/acm_klh',
           acmLinkedinUrl: 'https://www.linkedin.com/company/klhbachupallyacm/',
           acmWebsiteUrl: 'https://www.acmklh.com',
+          planVersion: PLAN_VERSION,
           updatedAt: nowIso(),
         },
       },
@@ -159,8 +166,7 @@ export class MongoStore implements DataStore {
 
     if ((await this.db.collection('tracks').countDocuments()) === 0) {
       await ignoreDup(async () => {
-        const pendingBody =
-          'The full problem description, constraints and evaluation notes will be published here when statements are released on Friday.';
+        const pendingBody = PLAN_PENDING_STATEMENT_BODY;
         const t1 = await this.createTrack({
           num: '01',
           name: 'Track name to be announced',
@@ -215,45 +221,20 @@ export class MongoStore implements DataStore {
 
     if ((await this.db.collection('schedule_days').countDocuments()) === 0) {
       await ignoreDup(async () => {
-        const d1 = await this.createScheduleDay({
-          num: '01',
-          name: 'Friday',
-          dateLabel: 'DATE TBA',
-          summary: 'Problem statements released.',
-          sortOrder: 1,
-        });
-        await this.createScheduleItem(d1.id, {
-          time: 'TBA',
-          title: 'Problem statement release',
-          note: 'All tracks and statements published on the Problem statements page.',
-          sortOrder: 1,
-        });
-
-        const d2 = await this.createScheduleDay({
-          num: '02',
-          name: 'Saturday',
-          dateLabel: 'DATE TBA',
-          summary: 'The hackathon.',
-          sortOrder: 2,
-        });
-        await this.createScheduleItem(d2.id, {
-          time: 'TBA',
-          title: 'Hacking begins',
-          note: 'Further details to be announced.',
-          sortOrder: 1,
-        });
-        await this.createScheduleItem(d2.id, {
-          time: 'TBA',
-          title: 'Submissions close',
-          note: 'Further details to be announced.',
-          sortOrder: 2,
-        });
-        await this.createScheduleItem(d2.id, {
-          time: 'TBA',
-          title: 'Results announced',
-          note: 'Winners published on the Results page.',
-          sortOrder: 3,
-        });
+        let dayOrder = 1;
+        for (const day of PLAN_SCHEDULE) {
+          const created = await this.createScheduleDay({
+            num: day.num,
+            name: day.name,
+            dateLabel: day.dateLabel,
+            summary: day.summary,
+            sortOrder: dayOrder++,
+          });
+          let itemOrder = 1;
+          for (const item of day.items) {
+            await this.createScheduleItem(created.id, { ...item, sortOrder: itemOrder++ });
+          }
+        }
       });
     }
 
@@ -298,50 +279,19 @@ export class MongoStore implements DataStore {
 
     if ((await this.db.collection('brief_sections').countDocuments()) === 0) {
       await ignoreDup(async () => {
-        await this.createBriefSection({
-          num: '01',
-          heading: 'Format',
-          body: 'Problem statements are grouped by track and published on Friday. Teams select one statement and build an intelligent full-stack application on Saturday.',
-          sortOrder: 1,
-        });
-        await this.createBriefSection({
-          num: '02',
-          heading: 'Deliverables',
-          body: 'A working full-stack prototype, source repository, and live demonstration presented to the judging panel before submissions close.',
-          sortOrder: 2,
-        });
-        await this.createBriefSection({
-          num: '03',
-          heading: 'Evaluation',
-          body: 'Projects are judged on problem fit, technical execution, usability, and real-world impact. Winning teams and featured builds are published on the Results page.',
-          sortOrder: 3,
-        });
+        let order = 1;
+        for (const section of PLAN_BRIEF_SECTIONS) {
+          await this.createBriefSection({ ...section, sortOrder: order++ });
+        }
       });
     }
 
     if ((await this.db.collection('faqs').countDocuments()) === 0) {
       await ignoreDup(async () => {
-        await this.createFaq({
-          question: 'When are the problem statements released?',
-          answer:
-            'All tracks and problem statements are published on the Problem statements page on Friday.',
-          category: 'General',
-          sortOrder: 1,
-        });
-        await this.createFaq({
-          question: 'When does the hackathon take place?',
-          answer:
-            'Hacking, submissions, judging, and results announcement take place on Saturday. Exact timings and venue will be posted on the Schedule page.',
-          category: 'Schedule',
-          sortOrder: 2,
-        });
-        await this.createFaq({
-          question: 'Where will winning teams and projects be announced?',
-          answer:
-            'Winners and the project showcase are published on the Results page at the close of the Saturday hackathon.',
-          category: 'Results',
-          sortOrder: 3,
-        });
+        let order = 1;
+        for (const faq of PLAN_FAQS) {
+          await this.createFaq({ ...faq, sortOrder: order++ });
+        }
       });
     }
 
@@ -364,6 +314,16 @@ export class MongoStore implements DataStore {
           updatedAt: now,
         });
       });
+    }
+
+    // Existing databases created before the current plan: apply it exactly once.
+    // The conditional update is atomic, so parallel cold starts can't both apply it.
+    const claim = await this.db
+      .collection<StoredConfigDoc & { planVersion?: string }>('event_config')
+      .updateOne({ _id: 1, planVersion: { $ne: PLAN_VERSION } }, { $set: { planVersion: PLAN_VERSION } });
+    if (claim.modifiedCount === 1) {
+      await applyEventPlan(this);
+      console.log(`Applied event plan ${PLAN_VERSION} to the database.`);
     }
   }
 
