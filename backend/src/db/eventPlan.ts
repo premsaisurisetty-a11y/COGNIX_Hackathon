@@ -14,7 +14,7 @@
  */
 
 /** Bump this when the plan changes; servers re-apply it once on startup. */
-export const PLAN_VERSION = 'cognix27-mahotsav-v3';
+export const PLAN_VERSION = 'cognix27-mahotsav-v4';
 
 export const PLAN_CONFIG = {
   eventName: 'COGNIX ’27',
@@ -75,7 +75,7 @@ export const PLAN_SCHEDULE: PlanScheduleDay[] = [
       {
         time: 'ALL DAY',
         title: 'Hackathon Kickstarter released',
-        note: 'A short guide for first-year students on how hackathons work and what to expect. Shared on the official ACM Mahotsav WhatsApp group.',
+        note: 'A short guide for first-year students on how hackathons work and what to expect. Shared on the official ACM Mahotsav WhatsApp group: chat.whatsapp.com/Hjec8dQEwEvGMjbufaB4JK',
       },
     ],
   },
@@ -145,7 +145,7 @@ export const PLAN_FAQS = [
   {
     question: 'How do I register?',
     answer:
-      'Registration forms for all ACM Mahotsav events, including COGNIX ’27, are open from 19 December to 30 December 2026.',
+      'Fill in the COGNIX ’27 registration form at tally.so/r/RWzOKj (use the Register button at the top of any page). Registrations are open from 19 December to 30 December 2026.',
     category: 'Registration',
   },
   {
@@ -163,7 +163,7 @@ export const PLAN_FAQS = [
   {
     question: 'This is my first hackathon. Where do I start?',
     answer:
-      'Read the Hackathon Kickstarter, released on 5 January on the official ACM Mahotsav WhatsApp group. It covers how hackathons work and what to expect.',
+      'Read the Hackathon Kickstarter, released on 5 January on the official ACM Mahotsav WhatsApp group (chat.whatsapp.com/Hjec8dQEwEvGMjbufaB4JK). It covers how hackathons work and what to expect.',
     category: 'General',
   },
   {

@@ -1,5 +1,7 @@
 (function () {
   const VALID_PAGES = ['brief', 'mahotsav', 'problems', 'schedule', 'results', 'faq'];
+  const REGISTER_URL = 'https://tally.so/r/RWzOKj';
+  const WHATSAPP_URL = 'https://chat.whatsapp.com/Hjec8dQEwEvGMjbufaB4JK';
   let portalData = null;
   let selectedTrack = 'all';
 
@@ -78,13 +80,13 @@
         num: '01',
         date: '19 – 30 DEC',
         title: 'Register your team',
-        note: 'Forms for every ACM Mahotsav event are open until 30 December.',
+        note: 'Use the Register button to open the form. Registrations close on 30 December.',
       },
       {
         num: '02',
         date: '5 JAN',
         title: 'Read the Kickstarter',
-        note: 'A short guide to hackathons, shared on the ACM Mahotsav WhatsApp group.',
+        note: 'A short guide to hackathons, shared on the ACM Mahotsav WhatsApp group (link on this page).',
       },
       {
         num: '03',
@@ -128,6 +130,8 @@
             <h1 class="bf-h1">One day.<br>One problem.<br><span class="bf-accent">One build.</span></h1>
             <p class="bf-lead">${esc(brief.summary)}</p>
             <div class="bf-cta-row">
+              <a href="${REGISTER_URL}" target="_blank" rel="noopener noreferrer" class="bf-btn bf-btn-blue">Register now <span aria-hidden="true">↗</span></a>
+              <a href="${WHATSAPP_URL}" target="_blank" rel="noopener noreferrer" class="bf-btn bf-btn-wa">Join WhatsApp group <span aria-hidden="true">↗</span></a>
               <a href="#problems" class="bf-btn bf-btn-dark">Problem statements <span aria-hidden="true">→</span></a>
               <a href="#schedule" class="bf-btn">Full schedule <span aria-hidden="true">→</span></a>
             </div>
@@ -143,6 +147,14 @@
             <div class="bf-card-row"><span class="bf-mono bf-mono-light">HOSTED BY</span><span>ACM KLH Student Chapter</span></div>
           </aside>
         </div>
+
+        <a href="${REGISTER_URL}" target="_blank" rel="noopener noreferrer" class="rg-band">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <span class="bf-mono" style="color:var(--accent-pale)">REGISTRATIONS OPEN · CLOSE 30 DEC 2026</span>
+            <span class="rg-title">Register your team for ${esc(config.eventName)}</span>
+          </div>
+          <span class="rg-go">Open the form <span aria-hidden="true">↗</span></span>
+        </a>
 
         <div class="bf-block">
           <div class="bf-block-head">
@@ -218,10 +230,11 @@
           </div>
         </div>
 
-        <a href="#schedule" class="bf-callout">
+        <a href="${WHATSAPP_URL}" target="_blank" rel="noopener noreferrer" class="bf-callout">
           <span class="bf-mono bf-mono-blue">FIRST HACKATHON?</span>
           <span class="bf-callout-title">Read the Hackathon Kickstarter on 5 January.</span>
           <span class="bf-body" style="max-width:40em">A short guide for first-year students on how hackathons work and what to expect on the day. It will be shared on the official ACM Mahotsav WhatsApp group.</span>
+          <span class="mh-more" style="color:var(--accent-hover)">Join the WhatsApp group ↗</span>
         </a>
       </section>`;
   }
@@ -251,6 +264,8 @@
             <h1 class="bf-h1">ACM<br>Mahotsav<br><span class="bf-accent">2027</span></h1>
             <p class="bf-lead">Two days of building, gaming and performances at KLH Bowrampet Campus, Hyderabad, hosted by the ACM KLH Student Chapter.</p>
             <div class="bf-cta-row">
+              <a href="${REGISTER_URL}" target="_blank" rel="noopener noreferrer" class="bf-btn bf-btn-blue">Register for the hackathon <span aria-hidden="true">↗</span></a>
+              <a href="${WHATSAPP_URL}" target="_blank" rel="noopener noreferrer" class="bf-btn bf-btn-wa">Join WhatsApp group <span aria-hidden="true">↗</span></a>
               <a href="#brief" class="bf-btn bf-btn-dark">The hackathon <span aria-hidden="true">→</span></a>
               <a href="#schedule" class="bf-btn">Hackathon schedule <span aria-hidden="true">→</span></a>
             </div>
@@ -341,11 +356,20 @@
           <p class="bf-body" style="margin:24px 0 0;max-width:44em">Cultural activities are proposed and depend on college approval. Dance, live band and stand-up comedy will be confirmed once permissions are in place.</p>
         </div>
 
-        <div class="bf-callout">
+        <a href="${REGISTER_URL}" target="_blank" rel="noopener noreferrer" class="bf-callout">
           <span class="bf-mono bf-mono-blue">REGISTRATIONS · 19 – 30 DEC 2026</span>
           <span class="bf-callout-title">One registration window for every ACM Mahotsav event.</span>
           <span class="bf-body" style="max-width:40em">Forms for the hackathon, esports and cultural events open on 19 December and close on 30 December 2026. Updates are shared on the official ACM Mahotsav WhatsApp group.</span>
-        </div>
+          <span class="mh-more" style="color:var(--accent-hover)">Open the hackathon registration form ↗</span>
+        </a>
+        <a href="${WHATSAPP_URL}" target="_blank" rel="noopener noreferrer" class="wa-band">
+          <span class="wa-dot" aria-hidden="true"></span>
+          <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:220px">
+            <span class="bf-mono" style="color:#1d8a4e">OFFICIAL ACM MAHOTSAV WHATSAPP GROUP</span>
+            <span class="rg-title" style="font-size:clamp(22px,2vw,32px)">Get every update first: timings, the Kickstarter and results.</span>
+          </div>
+          <span class="wa-go">Join the group ↗</span>
+        </a>
       </section>`;
   }
 
@@ -506,6 +530,9 @@
           <div class="bf-hero-col">
             <h1 class="bf-h1">Schedule</h1>
             <p class="bf-lead">${esc(schedule.intro)}</p>
+            <div class="bf-cta-row">
+              <a href="${REGISTER_URL}" target="_blank" rel="noopener noreferrer" class="bf-btn bf-btn-blue">Register by 30 Dec <span aria-hidden="true">↗</span></a>
+            </div>
           </div>
           <aside class="bf-card">
             <span class="bf-card-bar"></span>
@@ -693,9 +720,11 @@
           }
         </div>
 
-        <a href="#schedule" class="bf-callout">
+        <a href="${WHATSAPP_URL}" target="_blank" rel="noopener noreferrer" class="bf-callout">
           <span class="bf-mono bf-mono-blue">STILL UNSURE?</span>
-          <span class="bf-callout-title">Check the full schedule, or ask on the ACM Mahotsav WhatsApp group.</span>
+          <span class="bf-callout-title">Ask on the official ACM Mahotsav WhatsApp group.</span>
+          <span class="bf-body" style="max-width:40em">Announcements, the Hackathon Kickstarter and answers from the organisers are all shared there.</span>
+          <span class="mh-more" style="color:var(--accent-hover)">Join the WhatsApp group ↗</span>
         </a>
       </section>`;
   }
