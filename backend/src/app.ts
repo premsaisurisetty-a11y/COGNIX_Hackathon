@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import cors from 'cors';
 import express, { type Express } from 'express';
@@ -21,6 +22,20 @@ export interface AppOptions {
   publicDir?: string;
   enableLogging?: boolean;
   enableRateLimit?: boolean;
+}
+
+/** Puts portal data into the page as inert JSON that portal.js reads on start-up. */
+export function embedPortalData(template: string, data: unknown): string {
+  if (data == null) return template;
+  const json = JSON.stringify(data)
+    .replace(/</g, '\\u003c')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+  const tag = `<script type="application/json" id="portal-data">${json}</script>\n  `;
+  const marker = '<script src="/portal.js"></script>';
+  return template.includes(marker)
+    ? template.replace(marker, () => tag + marker)
+    : template.replace('</body>', () => tag + '</body>');
 }
 
 export function createApp(options: AppOptions): Express {
@@ -106,14 +121,25 @@ export function createApp(options: AppOptions): Express {
     })
   );
 
-  app.use(express.static(publicDir));
+  // The portal page is sent with its data already inside it, so it renders
+  // immediately instead of showing a loading message while /api/portal loads.
+  const sendPortalPage = asyncHandler(async (_req, res) => {
+    const template = await readFile(path.join(publicDir, 'index.html'), 'utf8');
+    let data: unknown = null;
+    try {
+      data = await portalService.getFullPortal();
+    } catch (err) {
+      console.error('Could not embed portal data; the page will fetch it instead:', err);
+    }
+    res.setHeader('Cache-Control', 'no-cache');
+    res.type('html').send(embedPortalData(template, data));
+  });
+  app.get(['/', '/index.html'], sendPortalPage);
+
+  app.use(express.static(publicDir, { index: false }));
 
   app.get('/admin', (_req, res) => {
     res.sendFile(path.join(publicDir, 'admin.html'));
-  });
-
-  app.get('/', (_req, res) => {
-    res.sendFile(path.join(publicDir, 'index.html'));
   });
 
   app.use('/api', createPublicRoutes(portalService));

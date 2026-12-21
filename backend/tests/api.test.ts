@@ -1,8 +1,33 @@
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import vercelApp, { createApp } from '../src/app';
+import vercelApp, { createApp, embedPortalData } from '../src/app';
 import type { DataStore } from '../src/db/types';
 import { InMemoryStore } from './inMemoryStore';
+
+describe('portal page', () => {
+  it('is sent with its data inside, so no loading screen is needed', async () => {
+    const store = new InMemoryStore();
+    await store.seedDefaultsIfEmpty({ adminEmail: 'a@b.c', adminPassword: 'secret123', adminName: 'A' });
+    const app = createApp({ store, enableLogging: false, enableRateLimit: false });
+    for (const path of ['/', '/index.html']) {
+      const res = await request(app).get(path);
+      expect(res.status).toBe(200);
+      expect(res.headers['content-type']).toContain('text/html');
+      expect(res.text).not.toContain('LOADING PORTAL');
+      const m = res.text.match(/<script type="application\/json" id="portal-data">([\s\S]*?)<\/script>/);
+      expect(m).not.toBeNull();
+      const data = JSON.parse(m![1]);
+      expect(data.config.eventName).toBe('COGNIX ’27');
+      expect(res.text.indexOf('id="portal-data"')).toBeLessThan(res.text.indexOf('src="/portal.js"'));
+    }
+  });
+
+  it('escapes data so it cannot close the script tag', () => {
+    const html = embedPortalData('<body><script src="/portal.js"></script></body>', { config: { eventName: '</script><b>x $& $1' } });
+    expect(html).not.toContain('</script><b>');
+    expect(JSON.parse(html.match(/id="portal-data">(.*?)<\/script>/)![1]).config.eventName).toBe('</script><b>x $& $1');
+  });
+});
 
 describe('COGNIX 27 Hackathon Portal CMS & Admin API', () => {
   let store: DataStore;

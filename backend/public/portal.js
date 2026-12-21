@@ -2,8 +2,37 @@
   const VALID_PAGES = ['brief', 'mahotsav', 'problems', 'schedule', 'results', 'faq'];
   const REGISTER_URL = 'https://tally.so/r/RWzOKj';
   const WHATSAPP_URL = 'https://chat.whatsapp.com/Hjec8dQEwEvGMjbufaB4JK';
+  const CACHE_KEY = 'cognix-portal-data-v1';
   let portalData = null;
   let selectedTrack = 'all';
+
+  function readEmbeddedData() {
+    const el = document.getElementById('portal-data');
+    if (!el) return null;
+    try {
+      const data = JSON.parse(el.textContent || 'null');
+      return data && data.config ? data : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function readCachedData() {
+    try {
+      const data = JSON.parse(window.localStorage.getItem(CACHE_KEY) || 'null');
+      return data && data.config ? data : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function saveCachedData(data) {
+    try {
+      window.localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+    } catch {
+      /* storage unavailable or full: the page still works without it */
+    }
+  }
 
   function esc(str) {
     return String(str ?? '')
@@ -807,7 +836,7 @@
     }
   }
 
-  async function loadPortal(bustCache = false) {
+  async function loadPortal(bustCache = false, { quiet = false } = {}) {
     try {
       const url = bustCache ? `/api/portal?t=${Date.now()}` : '/api/portal';
       const res = await fetch(url);
@@ -816,8 +845,11 @@
         throw new Error(data?.error?.message || `Failed to load portal data (${res.status})`);
       }
       portalData = data;
+      saveCachedData(data);
       render();
     } catch (err) {
+      // Already showing content (embedded or saved copy): keep it on screen.
+      if (quiet && portalData) return;
       const root = document.getElementById('portal-root');
       root.innerHTML = `
         <div class="portal-error">
@@ -834,5 +866,23 @@
     window.scrollTo(0, 0);
   });
 
-  void loadPortal();
+  // Start-up: show content immediately, never a loading message.
+  //  1. Data the server put into the page (always current).
+  //  2. Otherwise the last copy this browser saw, refreshed quietly in the background.
+  //  3. Otherwise fetch it (first visit on a host that serves the page as a static file).
+  const embedded = readEmbeddedData();
+  if (embedded) {
+    portalData = embedded;
+    saveCachedData(embedded);
+    render();
+  } else {
+    const cached = readCachedData();
+    if (cached) {
+      portalData = cached;
+      render();
+      void loadPortal(true, { quiet: true });
+    } else {
+      void loadPortal();
+    }
+  }
 })();
