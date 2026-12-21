@@ -121,13 +121,13 @@
         num: '03',
         date: '6 JAN · 6:00 PM',
         title: 'Get the statements',
-        note: 'All tracks go live on the Problem statements page. Plan before you arrive.',
+        note: 'All tracks go live on the Problem statements page. Start building right away.',
       },
       {
         num: '04',
         date: '7 JAN',
-        title: 'Build and present',
-        note: 'Build on campus, demo to the judges, and hear the results that evening.',
+        title: 'Continue and present',
+        note: 'Keep building on campus, demo to the judges, and hear the results that evening.',
       },
     ];
 

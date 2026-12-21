@@ -14,7 +14,7 @@
  */
 
 /** Bump this when the plan changes; servers re-apply it once on startup. */
-export const PLAN_VERSION = 'cognix27-mahotsav-v4';
+export const PLAN_VERSION = 'cognix27-mahotsav-v5';
 
 export const PLAN_CONFIG = {
   eventName: 'COGNIX ’27',
@@ -27,13 +27,13 @@ export const PLAN_CONFIG = {
   problemsIntro:
     'Statements are grouped by track. Pick one and build an intelligent full-stack application around it.',
   scheduleIntro:
-    'Problem statements go out at 6:00 PM on 6 January, so you can study them before you arrive. The hackathon runs on campus on 7 January.',
+    'Problem statements go out at 6:00 PM on 6 January, and teams can start building that evening. The hackathon continues on campus on 7 January.',
   scheduleFooterNote:
     'COGNIX ’27 IS PART OF ACM MAHOTSAV 2027. ESPORTS AND CULTURAL EVENTS FOLLOW ON 8 JANUARY. TIMINGS MAY BE UPDATED; THIS PAGE IS THE LATEST VERSION.',
   resultsIntro: 'Winning teams are announced on the evening of 7 January, after project evaluation.',
   briefHeadline: 'Build an intelligent full-stack application in one day.',
   briefSummary:
-    'Hosted by ACM KLH Student Chapter, Bowrampet, Hyderabad, as part of ACM Mahotsav 2027. Problem statements are released at 6:00 PM on 6 January; teams build on campus on 7 January and present their projects for evaluation the same afternoon.',
+    'Hosted by ACM KLH Student Chapter, Bowrampet, Hyderabad, as part of ACM Mahotsav 2027. Problem statements are released at 6:00 PM on 6 January; teams can start building right away, continue on campus on 7 January, and present their projects for evaluation that afternoon.',
 } as const;
 
 export const PLAN_PENDING_STATEMENT_BODY =
@@ -88,7 +88,7 @@ export const PLAN_SCHEDULE: PlanScheduleDay[] = [
       {
         time: '6:00 PM',
         title: 'Problem statement release',
-        note: 'All tracks and statements are published on the Problem statements page. Review them before you arrive on campus.',
+        note: 'All tracks and statements are published on the Problem statements page. Teams can start building straight away.',
       },
     ],
   },
@@ -122,7 +122,7 @@ export const PLAN_BRIEF_SECTIONS = [
   {
     num: '01',
     heading: 'Format',
-    body: 'Problem statements are grouped by track and published at 6:00 PM on 6 January. Teams pick one statement and build an intelligent full-stack application on campus on 7 January, from 8:30 AM to 12:30 PM.',
+    body: 'Problem statements are grouped by track and published at 6:00 PM on 6 January. Teams pick one statement and build an intelligent full-stack application: start as soon as statements are out on 6 January, then continue on campus on 7 January from 8:30 AM to 12:30 PM.',
   },
   {
     num: '02',
@@ -151,7 +151,7 @@ export const PLAN_FAQS = [
   {
     question: 'When are the problem statements released?',
     answer:
-      'At 6:00 PM on Wednesday, 6 January 2027, on the Problem statements page. You can review them and start planning before you arrive on campus.',
+      'At 6:00 PM on Wednesday, 6 January 2027, on the Problem statements page. You can start building that evening and continue on campus on 7 January.',
     category: 'General',
   },
   {
