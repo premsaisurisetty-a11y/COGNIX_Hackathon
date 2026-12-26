@@ -3,6 +3,34 @@
   const REGISTER_URL = 'https://tally.so/r/RWzOKj';
   const WHATSAPP_URL = 'https://chat.whatsapp.com/Hjec8dQEwEvGMjbufaB4JK';
   const CACHE_KEY = 'cognix-portal-data-v1';
+
+  // Partners shown on the Brief and ACM Mahotsav pages and in the footer.
+  // Add `url` (website) and `logo` (image path in /public, e.g. '/certiflo-logo.png') when available.
+  const PARTNERS = [
+    { name: 'Certiflo', role: 'Partner', url: '', logo: '' },
+    { name: 'KLH Bowrampet', role: 'Partner', url: '', logo: '' },
+    { name: 'HCL Tech', role: 'Partner', url: '', logo: '' },
+  ];
+
+  function renderPartners(label) {
+    const tiles = PARTNERS.map((p) => {
+      const mark = p.logo
+        ? `<img src="${esc(p.logo)}" alt="${esc(p.name)}" class="pt-logo">`
+        : `<span class="pt-word">${esc(p.name)}</span>`;
+      const inner = `<span class="bf-mono">${esc(p.role.toUpperCase())}</span>${mark}<span class="pt-note">Partner of COGNIX ’27 and ACM Mahotsav 2027</span>`;
+      return p.url
+        ? `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" class="pt-tile">${inner}<span class="pt-go">Visit ↗</span></a>`
+        : `<div class="pt-tile">${inner}</div>`;
+    }).join('');
+    return `
+        <div class="bf-block">
+          <div class="bf-block-head">
+            <span class="bf-mono">${esc(label)}</span>
+            <h2 class="bf-h2">Our partners</h2>
+          </div>
+          <div class="pt-grid${PARTNERS.length === 1 ? ' pt-single' : ''}">${tiles}</div>
+        </div>`;
+  }
   let portalData = null;
   let selectedTrack = 'all';
 
@@ -259,6 +287,8 @@
           </div>
         </div>
 
+        ${renderPartners('04 / PARTNERS')}
+
         <a href="${WHATSAPP_URL}" target="_blank" rel="noopener noreferrer" class="bf-callout">
           <span class="bf-mono bf-mono-blue">FIRST HACKATHON?</span>
           <span class="bf-callout-title">Read the Hackathon Kickstarter on 5 January.</span>
@@ -384,6 +414,8 @@
           </div>
           <p class="bf-body" style="margin:24px 0 0;max-width:44em">Cultural activities are proposed and depend on college approval. Dance, live band and stand-up comedy will be confirmed once permissions are in place.</p>
         </div>
+
+        ${renderPartners('04 / PARTNERS')}
 
         <a href="${REGISTER_URL}" target="_blank" rel="noopener noreferrer" class="bf-callout">
           <span class="bf-mono bf-mono-blue">REGISTRATIONS · 19 – 30 DEC 2026</span>
